@@ -96,13 +96,32 @@ final class SettingsStore: ObservableObject {
     private static func defaultTransactions() -> [Transaction] {
         let posix = Locale(identifier: "en_US_POSIX")
         func amount(_ s: String) -> Decimal { Decimal(string: s, locale: posix) ?? 0 }
-        let day: TimeInterval = 86_400
         let now = Date()
+        /// `days` days and `hours` hours before now.
+        func ago(_ days: Double, _ hours: Double) -> Date {
+            now.addingTimeInterval(-(days * 86_400 + hours * 3_600))
+        }
+        func tx(_ merchant: String, _ date: Date, _ value: String) -> Transaction {
+            Transaction(id: UUID(), merchant: merchant, date: date, amount: amount(value))
+        }
         return [
-            Transaction(id: UUID(), merchant: "Magic Shop", date: now.addingTimeInterval(-1 * day), amount: amount("-49.90")),
-            Transaction(id: UUID(), merchant: "Cafe Lumiere", date: now.addingTimeInterval(-2 * day), amount: amount("-4.80")),
-            Transaction(id: UUID(), merchant: "Salary", date: now.addingTimeInterval(-5 * day), amount: amount("2100.00")),
-            Transaction(id: UUID(), merchant: "Metro Pass", date: now.addingTimeInterval(-7 * day), amount: amount("-86.40")),
+            tx("Cafe Lumiere", ago(0, 2), "-4.80"),
+            tx("Magic Shop", ago(1, 3), "-49.90"),
+            tx("FreshMarket", ago(1, 6), "-62.35"),
+            tx("CityRide Taxi", ago(2, 4), "-18.60"),
+            tx("Streamly", ago(3, 1), "-12.99"),
+            tx("Le Petit Bistro", ago(4, 2), "-38.50"),
+            tx("Salary · Orion Studio", ago(5, 5), "2100.00"),
+            tx("Page & Co Books", ago(6, 3), "-24.00"),
+            tx("Cinema Lux", ago(8, 1), "-21.00"),
+            tx("Metro Pass", ago(9, 7), "-86.40"),
+            tx("Green Grocer", ago(10, 2), "-17.45"),
+            tx("Coffee Corner", ago(11, 4), "-3.60"),
+            tx("Bright Energy", ago(13, 6), "-54.20"),
+            tx("Nova Mobile", ago(15, 3), "-19.99"),
+            tx("Transfer from Sam Rivera", ago(17, 5), "45.00"),
+            tx("FreshMarket", ago(19, 2), "-48.10"),
+            tx("Rent · Lepic Lettings", ago(27, 8), "-950.00"),
         ]
     }
 }

@@ -46,7 +46,7 @@ struct RootView: View {
                 .allowsHitTesting(false)
 
             if session.isUnlocked {
-                HomeScreen()
+                MainTabView()
             } else {
                 LockScreen()
             }
