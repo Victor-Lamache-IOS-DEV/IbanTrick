@@ -83,7 +83,7 @@ final class SilentAudioPlayer {
                 guard let data = buffer.mData else { continue }
                 let capacity = Int(buffer.mDataByteSize) / MemoryLayout<Float>.size
                 let count = min(frames, capacity)
-                let out = data.assumingMemoryBound(to: Float.self)
+                let out = data.bindMemory(to: Float.self, capacity: capacity)
                 var p = startPhase
                 for i in 0..<count {
                     out[i] = Float(sin(p) * amplitude)
