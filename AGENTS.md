@@ -17,3 +17,11 @@ No local build is possible (Windows machine). **CI is the only validation.**
 - Never commit secrets, `.p12`, `.mobileprovision`, or certificates.
 
 - Volume input: device testing of primary (AVCaptureEventInteraction, primary=Up assumed) vs fallback (KVO) is pending.
+
+## On-device checklist
+- Input works in Pocket Mode with the screen kept on (black, brightness 0).
+- No system volume HUD appears.
+- Hold Volume Down clears the entry.
+- If the primary input is silent, switch to the fallback in Settings and report back.
+- Lock the phone, reopen: the base IBAN is shown (secret gone, lock screen back).
+- Face ID prompt behaves normally.
