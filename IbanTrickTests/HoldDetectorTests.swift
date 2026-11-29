@@ -10,13 +10,27 @@ final class HoldDetectorTests: XCTestCase {
 
     func testExactThresholdIsHoldDown() {
         var d = HoldDetector()
-        d.downBegan(at: 5.0)
-        XCTAssertEqual(d.downEnded(at: 5.8), .holdDown)
+        d.downBegan(at: 0.0)
+        XCTAssertEqual(d.downEnded(at: 0.8), .holdDown)
     }
 
     func testJustUnderThresholdIsDown() {
         var d = HoldDetector()
-        d.downBegan(at: 5.0)
-        XCTAssertEqual(d.downEnded(at: 5.79), .down)
+        d.downBegan(at: 0.0)
+        XCTAssertEqual(d.downEnded(at: 0.79), .down)
+    }
+
+    func testResetDiscardsPreviousBegin() {
+        var d = HoldDetector()
+        d.downBegan(at: 0.0)
+        d.reset()
+        XCTAssertEqual(d.downEnded(at: 5.0), .down)
+        d.downBegan(at: 10.0)
+        XCTAssertEqual(d.downEnded(at: 10.9), .holdDown)
+    }
+
+    func testEndedWithoutBeganIsDown() {
+        var d = HoldDetector()
+        XCTAssertEqual(d.downEnded(at: 100.0), .down)
     }
 }

@@ -3,6 +3,8 @@ import Foundation
 
 /// Keeps the audio session active (silent engine) so the hardware volume
 /// buttons adjust media volume. Produces no audible sound.
+/// Main-thread only: start()/stop() must be called on main, and notification
+/// handlers hop to main before touching engine state.
 final class SilentAudioPlayer {
     static let shared = SilentAudioPlayer()
 
@@ -43,7 +45,7 @@ final class SilentAudioPlayer {
         if engine?.isRunning == true { return }
         stopEngine()
 
-        let engine = AVAudioEngine()
+        let newEngine = AVAudioEngine()
         guard let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2) else { return }
         let source = AVAudioSourceNode(format: format) { _, _, _, audioBufferList -> OSStatus in
             let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
@@ -57,17 +59,17 @@ final class SilentAudioPlayer {
             return noErr
         }
 
-        engine.attach(source)
-        engine.connect(source, to: engine.mainMixerNode, format: format)
-        engine.mainMixerNode.outputVolume = 0
-        engine.prepare()
+        newEngine.attach(source)
+        newEngine.connect(source, to: newEngine.mainMixerNode, format: format)
+        newEngine.mainMixerNode.outputVolume = 0
+        newEngine.prepare()
 
         do {
-            try engine.start()
-            self.engine = engine
+            try newEngine.start()
+            self.engine = newEngine
             self.sourceNode = source
         } catch {
-            engine.stop()
+            newEngine.stop()
         }
     }
 
@@ -89,16 +91,18 @@ final class SilentAudioPlayer {
     @objc private func handleInterruption(_ notification: Notification) {
         guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: rawType) else { return }
-        switch type {
-        case .began:
-            stopEngine()
-        case .ended:
-            let rawOptions = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
-            if AVAudioSession.InterruptionOptions(rawValue: rawOptions).contains(.shouldResume) {
-                DispatchQueue.main.async { [weak self] in self?.restartIfNeeded() }
+        let rawOptions = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+        DispatchQueue.main.async { [weak self] in
+            switch type {
+            case .began:
+                self?.stopEngine()
+            case .ended:
+                if AVAudioSession.InterruptionOptions(rawValue: rawOptions).contains(.shouldResume) {
+                    self?.restartIfNeeded()
+                }
+            @unknown default:
+                break
             }
-        @unknown default:
-            break
         }
     }
 
@@ -107,9 +111,11 @@ final class SilentAudioPlayer {
     }
 
     @objc private func handleRouteChange(_ notification: Notification) {
-        guard wantsRunning,
-              let rawReason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+        guard let rawReason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
               AVAudioSession.RouteChangeReason(rawValue: rawReason) == .oldDeviceUnavailable else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.restartIfNeeded() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, self.wantsRunning else { return }
+            self.restartIfNeeded()
+        }
     }
 }
