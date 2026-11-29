@@ -46,3 +46,6 @@ Exact visuals and palette, default transactions, icon, animation details, fallba
 ## Risks
 - `AVCaptureEventInteraction` may not fire outside a camera context on iOS 26; the fallback exists for that reason.
 - Brightness and idle-timer behaviour can only be checked on the device.
+
+## Deviations
+- Default input is the volume-change input; the capture-button input is experimental (the spec named capture primary).

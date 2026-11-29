@@ -18,6 +18,16 @@ final class VolumeKVOInput: VolumeInput {
     private var ignoreChangesUntil: TimeInterval = 0
     private var isRunning = false
     private var hudHider: MPVolumeView?
+    private var recentreWork: DispatchWorkItem?
+
+    /// Volume the input re-centres to. Each digit d raises the volume d steps and
+    /// lowers it one, so the level drifts; at the limits presses change nothing and
+    /// are lost. 0.375 (about 6 of 16 steps) leaves headroom for nine Ups in a row
+    /// in both directions. Re-centring runs after 0.5 s of idle and is ignored as an
+    /// input event. UNVERIFIED on device (UISlider inside MPVolumeView is a known
+    /// but unofficial technique).
+    private static let centre: Float = 0.375
+    private static let centreTolerance: Float = 0.08
 
     func start() {
         guard !isRunning else { return }
@@ -27,6 +37,7 @@ final class VolumeKVOInput: VolumeInput {
         lastVolume = session.outputVolume
         ignoreChangesUntil = Date.timeIntervalSinceReferenceDate + 0.4
         installHUDHider()
+        if hudHider != nil { scheduleRecentre() }
 
         observation = session.observe(\.outputVolume, options: [.new]) { [weak self] session, _ in
             let volume = session.outputVolume
@@ -47,6 +58,8 @@ final class VolumeKVOInput: VolumeInput {
     func stop() {
         guard isRunning else { return }
         isRunning = false
+        recentreWork?.cancel()
+        recentreWork = nil
         observation?.invalidate()
         observation = nil
         if let routeObserver {
@@ -65,7 +78,31 @@ final class VolumeKVOInput: VolumeInput {
         lastVolume = volume
         guard abs(volume - previous) > 0.001,
               Date.timeIntervalSinceReferenceDate >= ignoreChangesUntil else { return }
+        scheduleRecentre()
         onEvent?(volume > previous ? .up : .down)
+    }
+
+    /// Debounces 0.5 s of idle, then re-centres if the volume drifted.
+    private func scheduleRecentre() {
+        recentreWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.recentreIfNeeded()
+        }
+        recentreWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
+    }
+
+    private func recentreIfNeeded() {
+        guard isRunning,
+              abs(session.outputVolume - Self.centre) > Self.centreTolerance,
+              let slider = hudHider?.subviews.compactMap({ $0 as? UISlider }).first else { return }
+        // Our own change must not be reported as Up/Down.
+        ignoreChangesUntil = Date.timeIntervalSinceReferenceDate + 0.4
+        slider.value = Self.centre
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+            guard let self, self.isRunning else { return }
+            self.lastVolume = self.session.outputVolume
+        }
     }
 
     private func installHUDHider() {

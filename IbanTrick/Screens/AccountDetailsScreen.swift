@@ -21,7 +21,7 @@ struct AccountDetailsScreen: View {
                         .foregroundStyle(Theme.textPrimary)
                 }
                 field("BIC") {
-                    Text("LUMNFRP1")
+                    Text("LUMNXX00")
                         .font(Theme.mono(.title3))
                         .foregroundStyle(Theme.textPrimary)
                 }

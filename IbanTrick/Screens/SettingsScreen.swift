@@ -52,7 +52,10 @@ struct SettingsScreen: View {
 
                 Section("Behaviour") {
                     Toggle("Haptics", isOn: $settings.hapticsOn)
-                    Toggle("Fallback input (capture events)", isOn: $settings.useCaptureInput)
+                    Toggle("Experimental: capture-button input", isOn: $settings.useCaptureInput)
+                    Text("Off = volume-change input (default). The capture-button input may not fire outside camera apps.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
 
                 Section {
@@ -67,10 +70,14 @@ struct SettingsScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done") {
+                        applyIban()
+                        dismiss()
+                    }
                 }
             }
             .onAppear { ibanText = settings.baseIban }
+            .onDisappear { applyIban() }
         }
     }
 

@@ -2,6 +2,8 @@ name: Build & Sign IbanTrick
 
 on:
   push:
+    branches: [main, master, build]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 

@@ -66,16 +66,26 @@ final class SecretEntryTests: XCTestCase {
         XCTAssertFalse(entry.isComplete)
     }
 
-    func testTenUpsThenDownDiscardsAndEntersNothing() {
+    func testTenUpsThenDownClears() {
         var entry = SecretEntry(length: 4)
+        _ = enter(3, into: &entry)
         for _ in 0..<10 {
             _ = entry.handle(.up)
         }
         let outcome = entry.handle(.down)
-        XCTAssertEqual(outcome, .none)
+        XCTAssertEqual(outcome, .cleared)
         XCTAssertEqual(entry.digits, [])
-        // The counter was reset by the discarded down, so the next down enters zero.
+        // Pending was reset too, so the next down enters zero.
         XCTAssertEqual(entry.handle(.down), .digitConfirmed(0))
+    }
+
+    func testThousandsOfUpsThenDownClears() {
+        var entry = SecretEntry(length: 4)
+        for _ in 0..<5000 {
+            _ = entry.handle(.up)
+        }
+        XCTAssertEqual(entry.handle(.down), .cleared)
+        XCTAssertEqual(entry.digits, [])
     }
 
     func testPressesAfterCompleteAreIgnored() {

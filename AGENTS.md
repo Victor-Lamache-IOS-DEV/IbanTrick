@@ -17,6 +17,7 @@ No local build is possible (Windows machine). **CI is the only validation.**
 - Never commit secrets, `.p12`, `.mobileprovision`, or certificates.
 
 - Volume input: device testing of primary (AVCaptureEventInteraction, primary=Up assumed) vs fallback (KVO) is pending.
+- Default input is the volume-change input (KVO); the capture-button input is experimental (deviation from the design spec, which named capture primary).
 
 ## On-device checklist
 - Input works in Pocket Mode with the screen kept on (black, brightness 0).

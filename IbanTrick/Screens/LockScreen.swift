@@ -4,6 +4,7 @@ struct LockScreen: View {
     @EnvironmentObject var session: Session
     @State private var didAutoPrompt = false
     @State private var failed = false
+    @State private var isAuthenticating = false
 
     var body: some View {
         VStack(spacing: Theme.spacing) {
@@ -30,7 +31,7 @@ struct LockScreen: View {
             .tint(Theme.accent)
             .foregroundStyle(Theme.background)
 
-            Button("Use passcode") {
+            Button("Try again") {
                 Task { await unlock() }
             }
             .font(.subheadline)
@@ -47,6 +48,9 @@ struct LockScreen: View {
     }
 
     private func unlock() async {
+        guard !isAuthenticating else { return }
+        isAuthenticating = true
+        defer { isAuthenticating = false }
         let ok = await Authenticator.authenticate()
         if ok {
             session.isUnlocked = true
