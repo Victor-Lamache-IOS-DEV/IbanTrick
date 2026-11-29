@@ -23,8 +23,8 @@ final class CaptureEventInput: VolumeInput {
         let up: (AVCaptureEvent) -> Void = { [weak self] event in self?.handleUp(event) }
         let down: (AVCaptureEvent) -> Void = { [weak self] event in self?.handleDown(event) }
         let i = AVCaptureEventInteraction(
-            primaryEventHandler: Self.primaryIsVolumeUp ? up : down,
-            secondaryEventHandler: Self.primaryIsVolumeUp ? down : up
+            primary: Self.primaryIsVolumeUp ? up : down,
+            secondary: Self.primaryIsVolumeUp ? down : up
         )
         i.isEnabled = false
         view.addInteraction(i)
