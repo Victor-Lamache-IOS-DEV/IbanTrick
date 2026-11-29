@@ -1,0 +1,59 @@
+name: IbanTrick
+options:
+  bundleIdPrefix: com.victorlamache
+  deploymentTarget:
+    iOS: "26.0"
+  swiftVersion: "5.9"
+
+targets:
+  IbanTrick:
+    type: application
+    platform: iOS
+    sources:
+      - IbanTrick
+    info:
+      path: IbanTrick/Info.plist
+      properties:
+        CFBundleDisplayName: Lumen Bank
+        CFBundleName: Lumen Bank
+        UILaunchScreen: {}
+        NSFaceIDUsageDescription: "Unlock Lumen Bank"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.victorlamache.lumenbank
+        DEVELOPMENT_TEAM: A63WD37CXZ
+        CODE_SIGN_STYLE: Manual
+        PROVISIONING_PROFILE_SPECIFIER: "Lumen Bank Dev Profile"
+        CODE_SIGN_IDENTITY: "Apple Development"
+        SWIFT_VERSION: "5.9"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - sdk: AVFoundation.framework
+      - sdk: LocalAuthentication.framework
+      - sdk: MediaPlayer.framework
+
+  IbanTrickTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - IbanTrickTests
+    dependencies:
+      - target: IbanTrick
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.9"
+        CODE_SIGNING_ALLOWED: NO
+
+schemes:
+  IbanTrick:
+    build:
+      targets:
+        IbanTrick: all
+        IbanTrickTests: [test]
+    test:
+      targets:
+        - IbanTrickTests
