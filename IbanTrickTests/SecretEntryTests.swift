@@ -122,9 +122,12 @@ final class SecretEntryTests: XCTestCase {
             XCTAssertEqual(entry.handle(.up), .none)
         }
         XCTAssertEqual(entry.digits, [])
+        // Pending Ups accumulate: three earlier Ups plus four more confirm 7.
         _ = enter(4, into: &entry)
+        XCTAssertEqual(entry.digits, [7])
+        // Trailing Ups without a Down leave confirmed digits unchanged.
         _ = entry.handle(.up)
         _ = entry.handle(.up)
-        XCTAssertEqual(entry.digits, [4])
+        XCTAssertEqual(entry.digits, [7])
     }
 }
