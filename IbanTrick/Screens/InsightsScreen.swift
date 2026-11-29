@@ -74,7 +74,7 @@ private struct InsightsSummaryCard: View {
                     Text("Total spent")
                         .sectionCaption()
                     Text(Theme.money(total))
-                        .font(.system(.title, design: .rounded).weight(.bold))
+                        .font(.title.weight(.light))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
@@ -103,23 +103,28 @@ private struct CategoryDonut: View {
     let spend: [CategorySpend]
     let total: Decimal
 
+    private func shade(for item: CategorySpend) -> Color {
+        let index: Int = spend.firstIndex(where: { $0.id == item.id }) ?? 0
+        return Theme.chartShade(index)
+    }
+
     var body: some View {
         ZStack {
             Chart(spend) { item in
                 SectorMark(
                     angle: .value("Amount", item.value),
-                    innerRadius: .ratio(0.64),
-                    angularInset: 2
+                    innerRadius: .ratio(0.72),
+                    angularInset: 1.5
                 )
-                .foregroundStyle(item.category.tint)
-                .cornerRadius(4)
+                .foregroundStyle(shade(for: item))
+                .cornerRadius(2)
             }
             VStack(spacing: 2) {
                 Text("Total")
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                 Text(Theme.moneyShort(total))
-                    .font(.title3.weight(.bold))
+                    .font(.title3.weight(.regular))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
             }
@@ -133,16 +138,21 @@ private struct CategoryBreakdown: View {
     let spend: [CategorySpend]
     let total: Decimal
 
+    private func shade(for item: CategorySpend) -> Color {
+        let index: Int = spend.firstIndex(where: { $0.id == item.id }) ?? 0
+        return Theme.chartShade(index)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader("By category")
             VStack(spacing: 0) {
                 ForEach(spend) { item in
-                    CategoryBreakdownRow(item: item, total: total)
+                    CategoryBreakdownRow(item: item, total: total, tint: shade(for: item))
                     if item.id != spend.last?.id {
                         Divider()
                             .overlay(Theme.separator)
-                            .padding(.leading, 70)
+                            .padding(.leading, 64)
                     }
                 }
             }
@@ -154,6 +164,7 @@ private struct CategoryBreakdown: View {
 private struct CategoryBreakdownRow: View {
     let item: CategorySpend
     let total: Decimal
+    let tint: Color
 
     private var share: Double {
         let whole = total.asDouble
@@ -167,22 +178,22 @@ private struct CategoryBreakdownRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            CategoryIcon(category: item.category, size: 40)
+            CategoryIcon(category: item.category, size: 34)
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(item.category.title)
-                        .font(.body.weight(.medium))
+                        .font(.body)
                         .foregroundStyle(Theme.textPrimary)
                     Spacer()
                     Text(Theme.money(item.amount))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline)
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                 }
                 HStack(spacing: 10) {
-                    ShareBar(share: share, tint: item.category.tint)
+                    ShareBar(share: share, tint: tint)
                     Text(percentText)
-                        .font(.caption.weight(.semibold))
+                        .font(.caption)
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                         .frame(width: 40, alignment: .trailing)
@@ -202,12 +213,12 @@ private struct ShareBar: View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(tint.opacity(0.16))
+                    .fill(Theme.separator)
                 Capsule()
                     .fill(tint)
                     .frame(width: proxy.size.width * CGFloat(min(max(share, 0), 1)))
             }
         }
-        .frame(height: 6)
+        .frame(height: 4)
     }
 }

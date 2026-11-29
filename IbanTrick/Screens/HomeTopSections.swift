@@ -29,10 +29,10 @@ struct HomeHeader: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            InitialsAvatar(name: settings.stageName, size: 44)
+            InitialsAvatar(name: settings.stageName, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(greeting)
-                    .font(.headline)
+                    .font(.headline.weight(.medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -41,7 +41,7 @@ struct HomeHeader: View {
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer(minLength: 8)
-            LumenLogo(size: 34)
+            LumenLogo(size: 30)
                 .onLongPressGesture(minimumDuration: 3) {
                     showSettings = true
                 }
@@ -53,23 +53,23 @@ struct HomeHeader: View {
 private struct NotificationBell: View {
     var body: some View {
         Image(systemName: "bell")
-            .font(.body.weight(.semibold))
+            .font(.body)
             .foregroundStyle(Theme.textPrimary)
-            .frame(width: 42, height: 42)
-            .background(Theme.card, in: Circle())
+            .frame(width: 40, height: 40)
+            .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 1))
             .overlay(alignment: .topTrailing) {
                 Circle()
                     .fill(Theme.accent)
-                    .frame(width: 10, height: 10)
-                    .overlay(Circle().stroke(Theme.background, lineWidth: 2))
-                    .offset(x: -6, y: 6)
+                    .frame(width: 7, height: 7)
+                    .offset(x: -9, y: 9)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Notifications, 2 new")
     }
 }
 
-/// Hero balance card. Shows a fixed masked account line, never the IBAN.
+/// Calm statement header: caption and large balance on the page background.
+/// Shows a fixed masked account line, never the IBAN.
 struct HomeBalanceCard: View {
     @EnvironmentObject var session: Session
     @EnvironmentObject var settings: SettingsStore
@@ -79,45 +79,32 @@ struct HomeBalanceCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Current account")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.textSecondary)
-                Spacer()
-                Text("EUR")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.white.opacity(0.10), in: Capsule())
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Current account · EUR")
+                .sectionCaption()
             Text(Theme.money(settings.balance))
-                .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                .font(.system(size: 46, weight: .light))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            HStack {
+            HStack(spacing: 10) {
                 Text("Main · " + DemoData.maskedCard)
-                    .font(Theme.mono(.subheadline))
+                    .font(.subheadline)
                     .foregroundStyle(Theme.textSecondary)
-                Spacer(minLength: 8)
                 if weekIn > 0 {
-                    Pill(text: "+" + Theme.money(weekIn) + " this week", symbol: "arrow.up.right")
+                    Text("+" + Theme.money(weekIn) + " this week")
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
+                Spacer(minLength: 0)
             }
         }
-        .padding(22)
+        .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            HeroBackground()
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .strokeBorder(Theme.accent.opacity(0.22), lineWidth: 1)
-        )
     }
 }
 
@@ -139,7 +126,7 @@ struct HomeQuickActions: View {
             NavigationLink {
                 AccountDetailsScreen()
             } label: {
-                QuickActionLabel(title: "Details", symbol: "building.columns")
+                QuickActionLabel(title: "Details", symbol: "building.columns", highlighted: true)
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
@@ -164,18 +151,19 @@ private struct QuickActionButton: View {
 private struct QuickActionLabel: View {
     let title: String
     let symbol: String
+    var highlighted: Bool = false
 
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: symbol)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 56, height: 56)
-                .background(Theme.cardElevated, in: Circle())
+                .font(.title3)
+                .foregroundStyle(highlighted ? Theme.accent : Theme.textPrimary)
+                .frame(width: 52, height: 52)
+                .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 1))
                 .accessibilityHidden(true)
             Text(title)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(Theme.textPrimary)
+                .font(.caption)
+                .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -193,7 +181,7 @@ struct HomeCardsStrip: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader("Cards")
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
                     LumenCardView(holder: settings.stageName)
                         .frame(width: 290, height: 183)
                     AddCardTile {
@@ -212,22 +200,23 @@ private struct AddCardTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 Image(systemName: "plus")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
+                    .font(.title3)
+                    .foregroundStyle(Theme.textSecondary)
                 Text("New card")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline)
                     .foregroundStyle(Theme.textPrimary)
                 Text("Virtual or physical")
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
             }
             .frame(width: 150, height: 183)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(Theme.textTertiary, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+                    .strokeBorder(Theme.hairline, lineWidth: 1)
             )
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

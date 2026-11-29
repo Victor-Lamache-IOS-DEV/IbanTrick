@@ -47,14 +47,14 @@ private struct ProfileHeader: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            InitialsAvatar(name: name, size: 88)
+            InitialsAvatar(name: name, size: 76)
             Text(name)
-                .font(.title2.weight(.bold))
+                .font(.title2.weight(.medium))
                 .foregroundStyle(Theme.textPrimary)
             Text(DemoData.customerSince)
                 .font(.subheadline)
                 .foregroundStyle(Theme.textSecondary)
-            Pill(text: DemoData.plan, symbol: "sparkles")
+            Pill(text: DemoData.plan)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)

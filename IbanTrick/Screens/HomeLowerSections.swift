@@ -21,7 +21,7 @@ struct WeeklySpendCard: View {
                     Text("This week")
                         .sectionCaption()
                     Text(Theme.money(total))
-                        .font(.title2.weight(.bold))
+                        .font(.title2.weight(.regular))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                 }
@@ -46,8 +46,8 @@ private struct WeeklyBarChart: View {
                 x: .value("Day", day.label),
                 y: .value("Spent", day.amount)
             )
-            .foregroundStyle(day.isToday ? Theme.accent : Theme.accent.opacity(0.35))
-            .cornerRadius(5)
+            .foregroundStyle(day.isToday ? Theme.accent : Theme.cardElevated)
+            .cornerRadius(3)
         }
         .chartYAxis(.hidden)
         .accessibilityLabel("Spending per day this week")
@@ -78,20 +78,20 @@ private struct PotTile: View {
     var body: some View {
         VStack(spacing: 10) {
             ZStack {
-                ProgressRing(progress: pot.progress, lineWidth: 6)
+                ProgressRing(progress: pot.progress, lineWidth: 3)
                 Image(systemName: pot.symbol)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
+                    .font(.body)
+                    .foregroundStyle(Theme.textSecondary)
             }
-            .frame(width: 58, height: 58)
+            .frame(width: 52, height: 52)
             Text(pot.name)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             Text(Theme.moneyShort(pot.saved))
-                .font(.caption.weight(.semibold))
+                .font(.caption)
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
             Text(String(percent) + "% of " + Theme.moneyShort(pot.goal))
@@ -119,13 +119,13 @@ struct RecentActivitySection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 10) {
             SectionHeader("Recent activity") {
                 NavigationLink {
                     TransactionsScreen()
                 } label: {
                     Text("See all")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline)
                         .foregroundStyle(Theme.accent)
                 }
             }

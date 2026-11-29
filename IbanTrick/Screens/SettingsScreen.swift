@@ -58,6 +58,8 @@ struct SettingsScreen: View {
                         .foregroundStyle(.secondary)
                 }
 
+                InputTestSection(debug: InputDebug.shared)
+
                 Section {
                     Button("Clear secret") { _ = session.handle(.holdDown) }
                     Button("Enter Pocket Mode") {
@@ -86,5 +88,55 @@ struct SettingsScreen: View {
         ibanInvalid = IbanBuilder.normalize(typed) == nil
         settings.baseIban = typed
         ibanText = settings.baseIban
+    }
+}
+
+/// Performer-only rehearsal panel: live view of the volume input. In-memory only.
+private struct InputTestSection: View {
+    @EnvironmentObject var session: Session
+    @EnvironmentObject var settings: SettingsStore
+    @ObservedObject var debug: InputDebug
+
+    private var inputName: String {
+        settings.useCaptureInput ? "Capture-button input" : "Volume-change input (default)"
+    }
+
+    private var eventsText: String {
+        debug.lastEvents.isEmpty ? "No events yet" : debug.lastEvents.joined(separator: ", ")
+    }
+
+    private var digitsText: String {
+        let digits: [Int] = session.entry.digits
+        var parts: [String] = []
+        for index in 0..<settings.digitCount {
+            parts.append(index < digits.count ? String(digits[index]) : "–")
+        }
+        return parts.joined(separator: " ")
+    }
+
+    private var howItWorks: String {
+        "Press Volume Up once for each count, then press Volume Down once to confirm that digit. Example: Up 4 times then Down enters 4. Down on its own enters 0. After all digits are entered the IBAN changes. Hold Down (capture input only) or press Up 10 times then Down to clear."
+    }
+
+    var body: some View {
+        Section("Input test") {
+            LabeledContent("Active input", value: inputName)
+            LabeledContent("Events", value: String(debug.eventCount))
+            LabeledContent("Last outcome", value: debug.lastOutcome)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Last events (newest first)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Text(eventsText)
+                    .font(.body)
+            }
+            LabeledContent("Entered digits") {
+                Text(digitsText)
+                    .font(.body.monospaced())
+            }
+            Text(howItWorks)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 }

@@ -19,6 +19,7 @@ final class VolumeKVOInput: VolumeInput {
     private var isRunning = false
     private var hudHider: MPVolumeView?
     private var recentreWork: DispatchWorkItem?
+    private var expectedRecentre: (value: Float, deadline: TimeInterval)?
 
     /// Volume the input re-centres to. Each digit d raises the volume d steps and
     /// lowers it one, so the level drifts; at the limits presses change nothing and
@@ -60,6 +61,7 @@ final class VolumeKVOInput: VolumeInput {
         isRunning = false
         recentreWork?.cancel()
         recentreWork = nil
+        expectedRecentre = nil
         observation?.invalidate()
         observation = nil
         if let routeObserver {
@@ -78,6 +80,14 @@ final class VolumeKVOInput: VolumeInput {
         lastVolume = volume
         guard abs(volume - previous) > 0.001,
               Date.timeIntervalSinceReferenceDate >= ignoreChangesUntil else { return }
+        // Our own re-centre lands exactly on the target: swallow only that change,
+        // so a real press made right after it is never lost.
+        if let target = expectedRecentre,
+           Date.timeIntervalSinceReferenceDate < target.deadline,
+           abs(volume - target.value) < 0.02 {
+            expectedRecentre = nil
+            return
+        }
         scheduleRecentre()
         onEvent?(volume > previous ? .up : .down)
     }
@@ -89,20 +99,16 @@ final class VolumeKVOInput: VolumeInput {
             self?.recentreIfNeeded()
         }
         recentreWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
     }
 
     private func recentreIfNeeded() {
         guard isRunning,
               abs(session.outputVolume - Self.centre) > Self.centreTolerance,
               let slider = hudHider?.subviews.compactMap({ $0 as? UISlider }).first else { return }
-        // Our own change must not be reported as Up/Down.
-        ignoreChangesUntil = Date.timeIntervalSinceReferenceDate + 0.4
+        // Our own change must not be reported as Up/Down (see handleVolumeChange).
+        expectedRecentre = (Self.centre, Date.timeIntervalSinceReferenceDate + 1.0)
         slider.value = Self.centre
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
-            guard let self, self.isRunning else { return }
-            self.lastVolume = self.session.outputVolume
-        }
     }
 
     private func installHUDHider() {

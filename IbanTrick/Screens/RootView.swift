@@ -10,6 +10,7 @@ final class InputCoordinator: ObservableObject {
         let forward: (VolumeEvent) -> Void = { [weak session, weak settings] event in
             guard let session else { return }
             let outcome = session.handle(event)
+            InputDebug.shared.record(event, outcome: outcome)
             guard settings?.hapticsOn == true else { return }
             switch outcome {
             case .digitConfirmed: Haptics.digit()

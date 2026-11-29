@@ -8,8 +8,9 @@ struct LockScreen: View {
 
     var body: some View {
         ZStack {
-            LockBackground()
-            VStack(spacing: Theme.spacing) {
+            Theme.background
+                .ignoresSafeArea()
+            VStack(spacing: 16) {
                 Spacer()
                 LockBrand()
                 Spacer()
@@ -29,9 +30,10 @@ struct LockScreen: View {
                     Task { await unlock() }
                 }
                 .font(.subheadline)
-                .tint(Theme.accent)
+                .tint(Theme.textSecondary)
             }
-            .padding(Theme.spacing)
+            .padding(.horizontal, 32)
+            .padding(.vertical, Theme.spacing)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
@@ -56,35 +58,28 @@ struct LockScreen: View {
 
 private struct LockBrand: View {
     var body: some View {
-        VStack(spacing: 18) {
-            LumenLogo(size: 96)
-            VStack(spacing: 6) {
-                Text("Lumen Bank")
-                    .font(.largeTitle.weight(.bold))
-                    .foregroundStyle(Theme.textPrimary)
-                Text("Banking, brightly.")
-                    .font(.title3)
-                    .foregroundStyle(Theme.textSecondary)
-            }
+        VStack(spacing: 20) {
+            LumenLogo(size: 64)
+            Text("Lumen Bank")
+                .font(.title2.weight(.medium))
+                .foregroundStyle(Theme.textPrimary)
         }
     }
 }
 
 private struct FaceIDButtonLabel: View {
     var body: some View {
-        VStack(spacing: 12) {
+        HStack(spacing: 10) {
             Image(systemName: "faceid")
-                .font(.system(size: 34, weight: .regular))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 76, height: 76)
-                .background(Theme.card, in: Circle())
-                .overlay(Circle().strokeBorder(Theme.accent.opacity(0.4), lineWidth: 1))
+                .font(.body)
                 .accessibilityHidden(true)
             Text("Unlock with Face ID")
-                .font(.headline)
-                .foregroundStyle(Theme.textPrimary)
+                .font(.body.weight(.medium))
         }
-        .padding(.vertical, 8)
-        .contentShape(Rectangle())
+        .foregroundStyle(Theme.background)
+        .frame(maxWidth: .infinity)
+        .frame(height: 52)
+        .background(Theme.accent, in: Capsule())
+        .contentShape(Capsule())
     }
 }

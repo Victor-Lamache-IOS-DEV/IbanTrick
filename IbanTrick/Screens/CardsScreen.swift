@@ -35,12 +35,11 @@ struct CardsScreen: View {
 
     private var freezeToggle: some View {
         Toggle(isOn: $frozen.animation(.easeInOut(duration: 0.3))) {
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 Image(systemName: "snowflake")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: 34, height: 34)
-                    .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .font(.body)
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Freeze card")
                         .font(.body)
@@ -60,10 +59,10 @@ struct CardsScreen: View {
 
 private struct CardSummaryRow: View {
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             CardStat(label: "Card", value: "Virtual debit")
             CardStat(label: "Expires", value: DemoData.cardExpiry)
-            CardStat(label: "Number", value: "•••• 4821")
+            CardStat(label: "Number", value: DemoData.maskedCard, mono: true)
         }
     }
 }
@@ -71,6 +70,11 @@ private struct CardSummaryRow: View {
 private struct CardStat: View {
     let label: String
     let value: String
+    var mono: Bool = false
+
+    private var valueFont: Font {
+        mono ? Theme.mono(.subheadline) : Font.subheadline
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -78,7 +82,7 @@ private struct CardStat: View {
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
             Text(value)
-                .font(.subheadline.weight(.semibold))
+                .font(valueFont)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

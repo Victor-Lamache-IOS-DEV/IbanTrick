@@ -77,10 +77,10 @@ private struct PayeeBubble: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            InitialsAvatar(name: name, size: 56, tint: Theme.textPrimary)
+            InitialsAvatar(name: name, size: 52)
             Text(firstName)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(Theme.textPrimary)
+                .font(.caption)
+                .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
         }
         .frame(width: 64)

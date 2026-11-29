@@ -58,7 +58,7 @@ struct TransactionDetailScreen: View {
                 .font(.subheadline)
                 .foregroundStyle(Theme.textSecondary)
             Spacer()
-            Pill(text: "Completed", symbol: "checkmark.circle.fill")
+            Pill(text: "Completed", symbol: "checkmark", tint: Theme.textSecondary)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -77,18 +77,18 @@ private struct TransactionDetailHeader: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            CategoryIcon(category: category, size: 68)
+            CategoryIcon(category: category, size: 52)
             Text(transaction.merchant)
-                .font(.title3.weight(.semibold))
+                .font(.title3.weight(.medium))
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.center)
             Text(Theme.signedMoney(transaction.amount))
-                .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                .font(.system(size: 40, weight: .light))
                 .monospacedDigit()
                 .foregroundStyle(transaction.amount > 0 ? Theme.positive : Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            Pill(text: category.title, symbol: category.symbol, tint: category.tint)
+            Pill(text: category.title, tint: Theme.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 12)

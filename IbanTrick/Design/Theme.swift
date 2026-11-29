@@ -1,27 +1,38 @@
 import SwiftUI
 
-/// Dark-first palette with a single accent colour. Fictional "Lumen Bank" look.
+/// Calm, flat, dark palette: neutral near-black surfaces and one muted slate-blue accent.
+/// Fictional "Lumen Bank" look.
 enum Theme {
-    static let accent = Color(red: 0.36, green: 0.89, blue: 0.78)
-    /// Dark shade of the accent, used for gradients only.
-    static let accentDeep = Color(red: 0.04, green: 0.26, blue: 0.24)
-    static let background = Color(red: 0.04, green: 0.05, blue: 0.08)
-    static let card = Color(red: 0.09, green: 0.10, blue: 0.14)
-    static let cardElevated = Color(red: 0.14, green: 0.15, blue: 0.20)
+    /// Muted slate blue. Used sparingly: primary action, selected tab, small highlights.
+    static let accent = Color(red: 0.58, green: 0.66, blue: 0.80)
+    /// Flat dark slate, used for the card visual.
+    static let accentDeep = Color(red: 0.17, green: 0.19, blue: 0.23)
+    static let background = Color(red: 0.055, green: 0.055, blue: 0.06)
+    static let card = Color(red: 0.095, green: 0.095, blue: 0.10)
+    static let cardElevated = Color(red: 0.15, green: 0.15, blue: 0.16)
     static let separator = Color.white.opacity(0.08)
-    static let textPrimary = Color.white
-    static let textSecondary = Color.white.opacity(0.6)
-    static let textTertiary = Color.white.opacity(0.4)
-    static let negative = Color(red: 1.0, green: 0.55, blue: 0.55)
+    /// Thin border for flat surfaces.
+    static let hairline = Color.white.opacity(0.09)
+    static let textPrimary = Color(white: 0.96)
+    static let textSecondary = Color.white.opacity(0.58)
+    static let textTertiary = Color.white.opacity(0.36)
+    static let negative = Color(red: 0.86, green: 0.55, blue: 0.53)
     static let positive = accent
 
     static let spacing: CGFloat = 20
-    static let cardRadius: CGFloat = 24
-    static let smallRadius: CGFloat = 16
+    static let cardRadius: CGFloat = 16
+    static let smallRadius: CGFloat = 12
 
-    /// Monospaced digits for IBAN and amounts.
+    /// Monospaced design; reserved for IBAN, BIC and card numbers.
     static func mono(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         .system(style, design: .monospaced).weight(weight)
+    }
+
+    /// Shades of the single accent for charts, strongest first.
+    static func chartShade(_ index: Int) -> Color {
+        let levels: [Double] = [1.0, 0.72, 0.52, 0.38, 0.28, 0.21, 0.16, 0.12]
+        let safe = min(max(index, 0), levels.count - 1)
+        return accent.opacity(levels[safe])
     }
 
     static func money(_ value: Decimal) -> String {
@@ -41,37 +52,41 @@ enum Theme {
         return money(value)
     }
 
-    /// Accent-tinted gradient built from dark shades, for hero surfaces.
+    /// Kept for compatibility; now a flat fill (no visible gradient).
     static var heroGradient: LinearGradient {
         LinearGradient(
-            colors: [accentDeep, card, background],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
+            colors: [card, card],
+            startPoint: .top,
+            endPoint: .bottom
         )
     }
 }
 
 extension View {
-    /// Rounded card surface using a native material; no shadow.
+    /// Flat card surface with a hairline border; no shadow, no material.
     func lumenCard() -> some View {
         self
             .padding(Theme.spacing)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+            .lumenSurface()
     }
 
     /// Same surface as `lumenCard()` without the inner padding.
     func lumenSurface() -> some View {
         self
             .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+                    .strokeBorder(Theme.hairline, lineWidth: 1)
+            )
     }
 
     /// Small uppercase section caption style.
     func sectionCaption() -> some View {
         self
-            .font(.footnote.weight(.semibold))
+            .font(.caption.weight(.medium))
             .foregroundStyle(Theme.textSecondary)
             .textCase(.uppercase)
+            .tracking(0.8)
     }
 
     /// Inert features answer with this alert. Nothing in the app moves money.

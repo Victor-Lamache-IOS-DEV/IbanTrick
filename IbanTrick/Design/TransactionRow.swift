@@ -19,10 +19,10 @@ struct TransactionRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            CategoryIcon(category: category, size: 42)
-            VStack(alignment: .leading, spacing: 3) {
+            CategoryIcon(category: category, size: 36)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(transaction.merchant)
-                    .font(.body.weight(.medium))
+                    .font(.body)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text(subtitle)
@@ -32,32 +32,31 @@ struct TransactionRow: View {
             }
             Spacer(minLength: 8)
             Text(Theme.signedMoney(transaction.amount))
-                .font(.body.weight(.semibold))
+                .font(.body)
                 .monospacedDigit()
                 .foregroundStyle(amountColor)
         }
     }
 }
 
-/// One day of transactions in a card; rows open the detail screen.
+/// One day of transactions as a plain list with hairline dividers; rows open the detail screen.
 struct DaySectionView: View {
     let section: DaySection
     var showTotal: Bool = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(section.title)
                     .sectionCaption()
                 Spacer()
                 if showTotal {
                     Text(Theme.signedMoney(section.total))
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote)
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
-            .padding(.horizontal, 4)
 
             VStack(spacing: 0) {
                 ForEach(section.items) { tx in
@@ -65,11 +64,10 @@ struct DaySectionView: View {
                     if tx.id != section.items.last?.id {
                         Divider()
                             .overlay(Theme.separator)
-                            .padding(.leading, 72)
+                            .padding(.leading, 50)
                     }
                 }
             }
-            .lumenSurface()
         }
     }
 }
@@ -82,7 +80,6 @@ private struct DaySectionRow: View {
             TransactionDetailScreen(transaction: transaction)
         } label: {
             TransactionRow(transaction: transaction)
-                .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .contentShape(Rectangle())
         }

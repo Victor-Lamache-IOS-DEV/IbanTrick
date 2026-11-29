@@ -8,7 +8,7 @@ struct AccountDetailsScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Theme.spacing) {
+            VStack(alignment: .leading, spacing: 28) {
                 AccountHolderHeader(name: settings.stageName)
                 IbanCard(iban: session.displayIban)
                 AccountInfoCard()
@@ -16,13 +16,12 @@ struct AccountDetailsScreen: View {
             }
             .padding(Theme.spacing)
             .opacity(revealed ? 1 : 0)
-            .scaleEffect(revealed ? 1 : 0.96)
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Account details")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            withAnimation(.easeOut(duration: 0.5)) { revealed = true }
+            withAnimation(.easeOut(duration: 0.45)) { revealed = true }
         }
     }
 }
@@ -32,13 +31,13 @@ private struct AccountHolderHeader: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            InitialsAvatar(name: name, size: 52)
-            VStack(alignment: .leading, spacing: 3) {
+            InitialsAvatar(name: name, size: 46)
+            VStack(alignment: .leading, spacing: 2) {
                 Text("Account holder")
                     .font(.subheadline)
                     .foregroundStyle(Theme.textSecondary)
                 Text(name)
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(.medium))
                     .foregroundStyle(Theme.textPrimary)
             }
             Spacer()
@@ -46,21 +45,20 @@ private struct AccountHolderHeader: View {
     }
 }
 
-/// Big, grouped, monospaced, high-contrast IBAN. Not selectable.
+/// Big, grouped, monospaced, high-contrast IBAN in a flat card. Not selectable.
 private struct IbanCard: View {
     let iban: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 18) {
             HStack {
                 Text("IBAN")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Theme.accent)
+                    .sectionCaption()
                 Spacer()
-                Pill(text: "Verified", symbol: "checkmark.seal.fill")
+                Pill(text: "Verified", symbol: "checkmark.seal", tint: Theme.textSecondary)
             }
             Text(iban)
-                .font(Theme.mono(.title, weight: .bold))
+                .font(Theme.mono(.title, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(3)
                 .minimumScaleFactor(0.5)
@@ -73,13 +71,9 @@ private struct IbanCard: View {
                 MiniField(label: "Currency", value: "EUR")
             }
         }
-        .padding(22)
+        .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(Theme.accent.opacity(0.35), lineWidth: 1)
-        )
+        .lumenSurface()
     }
 }
 
@@ -93,7 +87,7 @@ private struct MiniField: View {
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
             Text(value)
-                .font(Theme.mono(.title3, weight: .semibold))
+                .font(Theme.mono(.title3))
                 .foregroundStyle(Theme.textPrimary)
         }
     }
@@ -147,9 +141,9 @@ private struct StatusRow: View {
             HStack(spacing: 6) {
                 Circle()
                     .fill(Theme.accent)
-                    .frame(width: 8, height: 8)
+                    .frame(width: 6, height: 6)
                 Text("Active")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline)
                     .foregroundStyle(Theme.textPrimary)
             }
         }

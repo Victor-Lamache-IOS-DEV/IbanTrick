@@ -13,7 +13,7 @@ struct SectionHeader<Accessory: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.title3.weight(.bold))
+                .font(.title3.weight(.medium))
                 .foregroundStyle(Theme.textPrimary)
             Spacer()
             accessory
@@ -27,7 +27,7 @@ extension SectionHeader where Accessory == EmptyView {
     }
 }
 
-/// Small tinted capsule label.
+/// Small outlined capsule label.
 struct Pill: View {
     let text: String
     var symbol: String? = nil
@@ -40,11 +40,11 @@ struct Pill: View {
             }
             Text(text)
         }
-        .font(.caption.weight(.semibold))
+        .font(.caption.weight(.medium))
         .foregroundStyle(tint)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(tint.opacity(0.16), in: Capsule())
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
     }
 }
 
@@ -54,24 +54,29 @@ struct FilterChip: View {
     let isSelected: Bool
     let action: () -> Void
 
+    private var fill: Color {
+        isSelected ? Theme.textPrimary : Color.clear
+    }
+
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isSelected ? Theme.background : Theme.textPrimary)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(isSelected ? Theme.accent : Theme.cardElevated, in: Capsule())
+                .font(.subheadline.weight(isSelected ? .medium : .regular))
+                .foregroundStyle(isSelected ? Theme.background : Theme.textSecondary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(fill, in: Capsule())
+                .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
-/// Circular progress ring.
+/// Thin circular progress ring.
 struct ProgressRing: View {
     let progress: Double
-    var lineWidth: CGFloat = 6
+    var lineWidth: CGFloat = 3
     var tint: Color = Theme.accent
 
     private var clamped: CGFloat {
@@ -81,7 +86,7 @@ struct ProgressRing: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(tint.opacity(0.18), lineWidth: lineWidth)
+                .stroke(Theme.separator, lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: clamped)
                 .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
@@ -90,26 +95,26 @@ struct ProgressRing: View {
     }
 }
 
-/// Category symbol in a tinted circle.
+/// Monochrome category symbol in a subtle neutral circle.
 struct CategoryIcon: View {
     let category: TxCategory
-    var size: CGFloat = 42
+    var size: CGFloat = 36
 
     var body: some View {
         Image(systemName: category.symbol)
-            .font(.system(size: size * 0.42, weight: .semibold))
-            .foregroundStyle(category.tint)
+            .font(.system(size: size * 0.40, weight: .regular))
+            .foregroundStyle(Theme.textSecondary)
             .frame(width: size, height: size)
-            .background(category.tint.opacity(0.16), in: Circle())
+            .background(Theme.cardElevated, in: Circle())
             .accessibilityHidden(true)
     }
 }
 
-/// Initials in a tinted circle.
+/// Initials in a plain neutral circle.
 struct InitialsAvatar: View {
     let name: String
     var size: CGFloat = 44
-    var tint: Color = Theme.accent
+    var tint: Color = Theme.textPrimary
 
     static func initials(_ name: String) -> String {
         let parts = name.split(separator: " ").prefix(2)
@@ -120,11 +125,11 @@ struct InitialsAvatar: View {
 
     var body: some View {
         Text(Self.initials(name))
-            .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
+            .font(.system(size: size * 0.36, weight: .medium))
             .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .background(tint.opacity(0.16), in: Circle())
-            .overlay(Circle().strokeBorder(tint.opacity(0.35), lineWidth: 1))
+            .background(Theme.cardElevated, in: Circle())
+            .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 1))
             .accessibilityHidden(true)
     }
 }
@@ -137,9 +142,9 @@ struct InfoRow: View {
 
     private var valueFont: Font {
         if mono {
-            return Theme.mono(.subheadline, weight: .semibold)
+            return Theme.mono(.subheadline)
         }
-        return Font.subheadline.weight(.semibold)
+        return Font.subheadline
     }
 
     var body: some View {
@@ -183,7 +188,7 @@ struct MenuGroup: View {
                 if item.id != items.last?.id {
                     Divider()
                         .overlay(Theme.separator)
-                        .padding(.leading, 64)
+                        .padding(.leading, 56)
                 }
             }
         }
@@ -195,12 +200,11 @@ struct MenuRowLabel: View {
     let item: MenuItem
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             Image(systemName: item.symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 34, height: 34)
-                .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .font(.body)
+                .foregroundStyle(Theme.textSecondary)
+                .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
@@ -214,12 +218,12 @@ struct MenuRowLabel: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote)
                 .foregroundStyle(Theme.textTertiary)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 13)
         .contentShape(Rectangle())
     }
 }

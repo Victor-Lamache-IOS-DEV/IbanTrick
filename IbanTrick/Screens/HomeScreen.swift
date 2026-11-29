@@ -9,7 +9,7 @@ struct HomeScreen: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 32) {
                     HomeHeader(showSettings: $showSettings)
                     HomeBalanceCard()
                     HomeQuickActions(showDemoAlert: $showDemoAlert)
