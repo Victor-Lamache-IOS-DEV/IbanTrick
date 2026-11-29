@@ -15,3 +15,5 @@ No local build is possible (Windows machine). **CI is the only validation.**
 - Bundle ID `com.victorlamache.lumenbank`, team `A63WD37CXZ`, manual signing, profile "Lumen Bank Dev Profile" (development).
 - Required repository secrets: `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `BUILD_PROVISION_PROFILE_BASE64`, `KEYCHAIN_PASSWORD`.
 - Never commit secrets, `.p12`, `.mobileprovision`, or certificates.
+
+- Volume input: device testing of primary (AVCaptureEventInteraction, primary=Up assumed) vs fallback (KVO) is pending.

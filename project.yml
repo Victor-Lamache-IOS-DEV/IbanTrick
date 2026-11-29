@@ -32,6 +32,7 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     dependencies:
       - sdk: AVFoundation.framework
+      - sdk: AVKit.framework
       - sdk: LocalAuthentication.framework
       - sdk: MediaPlayer.framework
 
