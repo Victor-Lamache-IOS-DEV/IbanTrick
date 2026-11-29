@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 struct SettingsScreen: View {
     @EnvironmentObject var session: Session
@@ -96,6 +97,11 @@ private struct InputTestSection: View {
     @EnvironmentObject var session: Session
     @EnvironmentObject var settings: SettingsStore
     @ObservedObject var debug: InputDebug
+    @State private var currentVolume: String = "?"
+
+    private func refreshVolume() {
+        currentVolume = String(format: "%.2f", Double(AVAudioSession.sharedInstance().outputVolume))
+    }
 
     private var inputName: String {
         settings.useCaptureInput ? "Capture-button input" : "Volume-change input (default)"
@@ -121,7 +127,22 @@ private struct InputTestSection: View {
     var body: some View {
         Section("Input test") {
             LabeledContent("Active input", value: inputName)
+            Toggle("Hide volume pop-up (experimental)", isOn: $settings.hideVolumeHUD)
+            Text("Off = the system volume pop-up shows (most reliable). Turn on to hide it; if presses stop registering, turn it off.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             LabeledContent("Events", value: String(debug.eventCount))
+            LabeledContent("Raw volume changes", value: String(debug.rawVolumeChanges))
+            LabeledContent("Last raw volume", value: debug.lastRawVolume)
+            LabeledContent("Current system volume", value: currentVolume)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Audio / KVO status")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Text(debug.kvoStatus)
+                    .font(.footnote.monospaced())
+            }
+            Button("Reset counters") { debug.resetCounters() }
             LabeledContent("Last outcome", value: debug.lastOutcome)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Last events (newest first)")
@@ -138,5 +159,7 @@ private struct InputTestSection: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
+        .onAppear { refreshVolume() }
+        .onChange(of: debug.rawVolumeChanges) { _, _ in refreshVolume() }
     }
 }

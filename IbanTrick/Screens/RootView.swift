@@ -5,8 +5,10 @@ import SwiftUI
 final class InputCoordinator: ObservableObject {
     let capture = CaptureEventInput()
     let kvo = VolumeKVOInput()
+    private weak var settings: SettingsStore?
 
     func configure(session: Session, settings: SettingsStore) {
+        self.settings = settings
         let forward: (VolumeEvent) -> Void = { [weak session, weak settings] event in
             guard let session else { return }
             let outcome = session.handle(event)
@@ -28,7 +30,10 @@ final class InputCoordinator: ObservableObject {
         capture.stop()
         kvo.stop()
         guard active else { return }
-        if useCapture { capture.start() } else { kvo.start() }
+        if useCapture { capture.start() } else {
+            kvo.hideHUD = settings?.hideVolumeHUD ?? false
+            kvo.start()
+        }
     }
 }
 
@@ -81,6 +86,9 @@ struct RootView: View {
         }
         .onChange(of: settings.useCaptureInput) { _, newValue in
             inputs.apply(active: scenePhase == .active, useCapture: newValue)
+        }
+        .onChange(of: settings.hideVolumeHUD) { _, _ in
+            inputs.apply(active: scenePhase == .active, useCapture: settings.useCaptureInput)
         }
         .onChange(of: session.isPocketMode) { _, newValue in
             if newValue { ScreenGuard.enterPocket() } else { ScreenGuard.exitPocket() }

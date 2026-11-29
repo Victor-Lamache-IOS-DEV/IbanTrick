@@ -8,6 +8,9 @@ import UIKit
 /// are invisible to this fallback.
 final class VolumeKVOInput: VolumeInput {
     var onEvent: ((VolumeEvent) -> Void)?
+    /// Experimental: hide the system volume pop-up and re-centre the volume.
+    /// Off by default (the proven approach). Set before start().
+    var hideHUD = false
 
     private var sceneObserver: NSObjectProtocol?
 
@@ -36,9 +39,16 @@ final class VolumeKVOInput: VolumeInput {
 
         SilentAudioPlayer.shared.start()
         lastVolume = session.outputVolume
-        ignoreChangesUntil = Date.timeIntervalSinceReferenceDate + 0.4
-        installHUDHider()
-        if hudHider != nil { scheduleRecentre() }
+        ignoreChangesUntil = Date.timeIntervalSinceReferenceDate + 0.15
+        if hideHUD {
+            installHUDHider()
+            if hudHider != nil { scheduleRecentre() }
+        }
+        let startText = String(format: "%.2f", Double(lastVolume))
+        let hudText = hideHUD ? "on" : "off"
+        Task { @MainActor in
+            InputDebug.shared.kvoStatus = "KVO started, volume now " + startText + ", HUD hider: " + hudText
+        }
 
         observation = session.observe(\.outputVolume, options: [.new]) { [weak self] session, _ in
             let volume = session.outputVolume
@@ -76,6 +86,11 @@ final class VolumeKVOInput: VolumeInput {
 
     private func handleVolumeChange(_ volume: Float) {
         guard isRunning else { return }
+        let rawText = String(format: "%.2f", Double(volume))
+        Task { @MainActor in
+            InputDebug.shared.rawVolumeChanges += 1
+            InputDebug.shared.lastRawVolume = rawText
+        }
         let previous = lastVolume
         lastVolume = volume
         guard abs(volume - previous) > 0.001,
@@ -88,7 +103,7 @@ final class VolumeKVOInput: VolumeInput {
             expectedRecentre = nil
             return
         }
-        scheduleRecentre()
+        if hideHUD { scheduleRecentre() }
         onEvent?(volume > previous ? .up : .down)
     }
 

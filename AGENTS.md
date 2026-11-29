@@ -27,4 +27,5 @@ No local build is possible (Windows machine). **CI is the only validation.**
 - Lock the phone, reopen: the base IBAN is shown (secret gone, lock screen back).
 - Face ID prompt behaves normally.
 - Pull down Notification Center / open Control Center mid-trick: secret and Pocket Mode must survive.
+- Settings -> Input test, press the volume buttons and read the numbers: raw volume changes > 0 but events 0 => our logic (ignore window / threshold); raw volume changes 0 => iOS is not delivering volume changes, check the "Audio / KVO status" lines (audio session active: yes, engine: running). If it only fails with "Hide volume pop-up" on, turn that off (default).
 - Settings sheet -> Enter Pocket Mode: transition works and the screen goes black.

@@ -38,7 +38,10 @@ final class SilentAudioPlayer {
         do {
             try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
+            Self.report(key: "audio session active", text: "audio session active: yes")
         } catch {
+            Self.report(key: "audio session active",
+                        text: "audio session active: no (" + error.localizedDescription + ")")
             return
         }
 
@@ -46,7 +49,10 @@ final class SilentAudioPlayer {
         stopEngine()
 
         let newEngine = AVAudioEngine()
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2) else { return }
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2) else {
+            Self.report(key: "engine", text: "engine: failed (no audio format)")
+            return
+        }
         let source = AVAudioSourceNode(format: format) { _, _, _, audioBufferList -> OSStatus in
             let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
             for buffer in buffers {
@@ -68,8 +74,25 @@ final class SilentAudioPlayer {
             try newEngine.start()
             self.engine = newEngine
             self.sourceNode = source
+            Self.report(key: "engine", text: "engine: running")
         } catch {
             newEngine.stop()
+            Self.report(key: "engine", text: "engine: failed (" + error.localizedDescription + ")")
+        }
+    }
+
+    /// Replaces the status line starting with `key` in the in-memory Input test
+    /// status (never persisted).
+    private static func report(key: String, text: String) {
+        Task { @MainActor in
+            let debug = InputDebug.shared
+            var lines: [String] = []
+            for line in debug.kvoStatus.components(separatedBy: "\n") {
+                if line.hasPrefix(key) || line == "Not started" || line.isEmpty { continue }
+                lines.append(line)
+            }
+            lines.append(text)
+            debug.kvoStatus = lines.joined(separator: "\n")
         }
     }
 

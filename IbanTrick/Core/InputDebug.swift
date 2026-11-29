@@ -10,6 +10,9 @@ final class InputDebug: ObservableObject {
     @Published private(set) var lastEvents: [String] = []
     @Published private(set) var lastOutcome: String = "None yet"
     @Published private(set) var eventCount: Int = 0
+    @Published var kvoStatus: String = "Not started"
+    @Published var rawVolumeChanges: Int = 0
+    @Published var lastRawVolume: String = "none yet"
 
     private let maxEvents = 8
 
@@ -30,6 +33,13 @@ final class InputDebug: ObservableObject {
         lastEvents = events
         eventCount += 1
         lastOutcome = Self.describe(outcome)
+    }
+
+    func resetCounters() {
+        lastEvents = []
+        eventCount = 0
+        rawVolumeChanges = 0
+        lastOutcome = "None yet"
     }
 
     private static func describe(_ outcome: EntryOutcome) -> String {

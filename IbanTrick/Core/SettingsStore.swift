@@ -11,6 +11,7 @@ final class SettingsStore: ObservableObject {
         static let transactions = "transactions"
         static let hapticsOn = "hapticsOn"
         static let useCaptureInput = "useCaptureInput"
+        static let hideVolumeHUD = "hideVolumeHUD"
     }
 
     private let defaults: UserDefaults
@@ -53,6 +54,10 @@ final class SettingsStore: ObservableObject {
         didSet { defaults.set(useCaptureInput, forKey: Key.useCaptureInput) }
     }
 
+    @Published var hideVolumeHUD: Bool {
+        didSet { defaults.set(hideVolumeHUD, forKey: Key.hideVolumeHUD) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         let posix = Locale(identifier: "en_US_POSIX")
@@ -82,6 +87,7 @@ final class SettingsStore: ObservableObject {
 
         hapticsOn = defaults.object(forKey: Key.hapticsOn) as? Bool ?? true
         useCaptureInput = defaults.object(forKey: Key.useCaptureInput) as? Bool ?? false
+        hideVolumeHUD = defaults.object(forKey: Key.hideVolumeHUD) as? Bool ?? false
 
         // Persist the seeded list once so its dates stay stable across launches.
         if !hadTransactions { saveTransactions() }
