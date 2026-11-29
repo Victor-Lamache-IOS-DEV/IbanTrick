@@ -54,6 +54,11 @@ struct RootView: View {
             if session.isPocketMode {
                 PocketModeView()
             }
+
+            // Hides the secret from the app-switcher snapshot.
+            if scenePhase != .active && !session.entry.digits.isEmpty {
+                Color.black.ignoresSafeArea()
+            }
         }
         .preferredColorScheme(.dark)
         .onAppear {
@@ -61,9 +66,13 @@ struct RootView: View {
             inputs.apply(active: scenePhase == .active, useCapture: settings.useCaptureInput)
         }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
+            switch newPhase {
+            case .active:
                 inputs.apply(active: true, useCapture: settings.useCaptureInput)
-            } else {
+            case .inactive:
+                // Control Center, Notification Center, calls: only pause input.
+                inputs.apply(active: false, useCapture: settings.useCaptureInput)
+            default:
                 session.resetForBackground()
                 ScreenGuard.exitPocket()
                 inputs.apply(active: false, useCapture: settings.useCaptureInput)

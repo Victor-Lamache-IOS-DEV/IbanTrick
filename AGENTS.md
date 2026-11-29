@@ -25,3 +25,5 @@ No local build is possible (Windows machine). **CI is the only validation.**
 - If the primary input is silent, switch to the fallback in Settings and report back.
 - Lock the phone, reopen: the base IBAN is shown (secret gone, lock screen back).
 - Face ID prompt behaves normally.
+- Pull down Notification Center / open Control Center mid-trick: secret and Pocket Mode must survive.
+- Settings sheet -> Enter Pocket Mode: transition works and the screen goes black.
