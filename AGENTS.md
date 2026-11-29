@@ -12,7 +12,7 @@ No local build is possible (Windows machine). **CI is the only validation.**
 - Never claim "it compiles" without a green CI run.
 
 ## 3. Signing
-- Bundle ID `com.victorlamache.lumenbank`, team `A63WD37CXZ`, manual signing, profile "Lumen Bank Dev Profile" (development).
+- Bundle ID `com.victorlamache.lumenbank`, team `A63WD37CXZ`, manual signing, profile "Victor Lamache Dev Profile" (the same generic wildcard profile as the other apps; matches com.victorlamache.*, no new App ID needed).
 - Required repository secrets: `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `BUILD_PROVISION_PROFILE_BASE64`, `KEYCHAIN_PASSWORD`.
 - Never commit secrets, `.p12`, `.mobileprovision`, or certificates.
 
