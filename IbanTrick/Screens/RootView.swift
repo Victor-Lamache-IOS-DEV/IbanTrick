@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 /// Owns both volume inputs and keeps exactly one running while the app is active.
@@ -23,6 +24,12 @@ final class InputCoordinator: ObservableObject {
         }
         capture.onEvent = forward
         kvo.onEvent = forward
+    }
+
+    /// Keeps the inaudible audio running in the foreground (including .inactive)
+    /// so the hardware buttons always mean media volume; stops it in background.
+    func audio(active: Bool) {
+        if active { SilentAudioPlayer.shared.start() } else { SilentAudioPlayer.shared.stop() }
     }
 
     /// Stops both, then starts the selected one when the app is active.
@@ -69,19 +76,23 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             inputs.configure(session: session, settings: settings)
+            inputs.audio(active: scenePhase != .background)
             inputs.apply(active: scenePhase == .active, useCapture: settings.useCaptureInput)
         }
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
             case .active:
+                inputs.audio(active: true)
                 inputs.apply(active: true, useCapture: settings.useCaptureInput)
             case .inactive:
                 // Control Center, Notification Center, calls: only pause input.
+                inputs.audio(active: true)
                 inputs.apply(active: false, useCapture: settings.useCaptureInput)
             default:
                 session.resetForBackground()
                 ScreenGuard.exitPocket()
                 inputs.apply(active: false, useCapture: settings.useCaptureInput)
+                inputs.audio(active: false)
             }
         }
         .onChange(of: settings.useCaptureInput) { _, newValue in
@@ -91,6 +102,10 @@ struct RootView: View {
             inputs.apply(active: scenePhase == .active, useCapture: settings.useCaptureInput)
         }
         .onChange(of: session.isPocketMode) { _, newValue in
+            if newValue {
+                let volume = AVAudioSession.sharedInstance().outputVolume
+                if settings.hapticsOn && (volume < 0.2 || volume > 0.8) { Haptics.volumeWarning() }
+            }
             if newValue { ScreenGuard.enterPocket() } else { ScreenGuard.exitPocket() }
         }
     }

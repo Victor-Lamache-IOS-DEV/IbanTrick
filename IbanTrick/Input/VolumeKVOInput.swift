@@ -81,7 +81,7 @@ final class VolumeKVOInput: VolumeInput {
         removeSceneObserver()
         hudHider?.removeFromSuperview()
         hudHider = nil
-        SilentAudioPlayer.shared.stop()
+        // SilentAudioPlayer is owned by InputCoordinator.audio(active:), not stopped here.
     }
 
     private func handleVolumeChange(_ volume: Float) {

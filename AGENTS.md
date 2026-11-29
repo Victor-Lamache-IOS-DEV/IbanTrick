@@ -28,4 +28,6 @@ No local build is possible (Windows machine). **CI is the only validation.**
 - Face ID prompt behaves normally.
 - Pull down Notification Center / open Control Center mid-trick: secret and Pocket Mode must survive.
 - Settings -> Input test, press the volume buttons and read the numbers: raw volume changes > 0 but events 0 => our logic (ignore window / threshold); raw volume changes 0 => iOS is not delivering volume changes, check the "Audio / KVO status" lines (audio session active: yes, engine: running). If it only fails with "Hide volume pop-up" on, turn that off (default).
+- Start with the volume around the middle: presses at max/min volume are undetectable; two warning vibrations on entering Pocket Mode mean the volume is too high (>0.8) or too low (<0.2).
+- Buttons must always change the media volume (never the ringer), including after the Face ID prompt.
 - Settings sheet -> Enter Pocket Mode: transition works and the screen goes black.

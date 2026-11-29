@@ -11,6 +11,7 @@ final class SilentAudioPlayer {
     private var engine: AVAudioEngine?
     private var sourceNode: AVAudioSourceNode?
     private var wantsRunning = false
+    private var watchdog: Timer?
 
     private init() {
         let center = NotificationCenter.default
@@ -25,12 +26,28 @@ final class SilentAudioPlayer {
     func start() {
         wantsRunning = true
         configureAndStart()
+        startWatchdog()
     }
 
     func stop() {
         wantsRunning = false
+        watchdog?.invalidate()
+        watchdog = nil
         stopEngine()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    private func startWatchdog() {
+        guard watchdog == nil else { return }
+        let timer = Timer(timeInterval: 2.0, repeats: true) { [weak self] _ in
+            guard let self, self.wantsRunning else { return }
+            if self.engine?.isRunning != true {
+                self.configureAndStart()
+                Self.report(key: "watchdog", text: "watchdog: engine restarted by watchdog")
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        watchdog = timer
     }
 
     private func configureAndStart() {
@@ -53,21 +70,35 @@ final class SilentAudioPlayer {
             Self.report(key: "engine", text: "engine: failed (no audio format)")
             return
         }
-        let source = AVAudioSourceNode(format: format) { _, _, _, audioBufferList -> OSStatus in
+        // Inaudible but non-zero signal: a 30 Hz tone at amplitude 0.0003 (about -70 dBFS).
+        // `phase` is owned by this render block only (audio thread), never touched elsewhere.
+        var phase: Double = 0
+        let increment = 2.0 * Double.pi * 30.0 / 44_100.0
+        let amplitude: Double = 0.0003
+        let source = AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
+            let frames = Int(frameCount)
+            let startPhase = phase
             for buffer in buffers {
                 guard let data = buffer.mData else { continue }
-                let byteCount = Int(buffer.mDataByteSize)
-                data.withMemoryRebound(to: UInt8.self, capacity: byteCount) {
-                    $0.initialize(repeating: 0, count: byteCount)
+                let capacity = Int(buffer.mDataByteSize) / MemoryLayout<Float>.size
+                let count = min(frames, capacity)
+                let out = data.assumingMemoryBound(to: Float.self)
+                var p = startPhase
+                for i in 0..<count {
+                    out[i] = Float(sin(p) * amplitude)
+                    p += increment
                 }
             }
+            var next = startPhase + increment * Double(frames)
+            if next > 2.0 * Double.pi { next = next.truncatingRemainder(dividingBy: 2.0 * Double.pi) }
+            phase = next
             return noErr
         }
 
         newEngine.attach(source)
         newEngine.connect(source, to: newEngine.mainMixerNode, format: format)
-        newEngine.mainMixerNode.outputVolume = 0
+        newEngine.mainMixerNode.outputVolume = 1.0
         newEngine.prepare()
 
         do {
@@ -114,15 +145,12 @@ final class SilentAudioPlayer {
     @objc private func handleInterruption(_ notification: Notification) {
         guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: rawType) else { return }
-        let rawOptions = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
         DispatchQueue.main.async { [weak self] in
             switch type {
             case .began:
                 self?.stopEngine()
             case .ended:
-                if AVAudioSession.InterruptionOptions(rawValue: rawOptions).contains(.shouldResume) {
-                    self?.restartIfNeeded()
-                }
+                self?.restartIfNeeded()
             @unknown default:
                 break
             }
